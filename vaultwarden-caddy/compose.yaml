@@ -1,0 +1,38 @@
+# Vaultwarden + Caddy (HTTPS local) pour TrueNAS 27
+# Apps > Discover Apps > ⋮ > Install via YAML
+# Avant : créer le dataset tank/vaultwarden (preset Apps).
+# Adapter "truenas.local" si ton NAS a un autre nom, et le fuseau TZ.
+
+services:
+  vaultwarden:
+    image: vaultwarden/server:1.37.5
+    container_name: vaultwarden
+    restart: unless-stopped
+    environment:
+      DOMAIN: "https://truenas.local:8443"
+      SIGNUPS_ALLOWED: "true"   # switch back to "false" after creating your account // repasser à "false" après avoir créé ton compte // Mude de volta para false depois de criar a sua conta
+      TZ: "America/Toronto"
+    volumes:
+      - /mnt/tank/vaultwarden/data:/data
+
+  caddy:
+    image: caddy:2.11.9
+    container_name: vaultwarden-caddy
+    restart: unless-stopped
+    depends_on:
+      - vaultwarden
+    ports:
+      - "8443:8443"
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    volumes:
+      - /mnt/tank/vaultwarden/caddy:/data
+
+configs:
+  caddyfile:
+    content: |
+      truenas.local:8443 {
+        tls internal
+        reverse_proxy vaultwarden:80
+      }
