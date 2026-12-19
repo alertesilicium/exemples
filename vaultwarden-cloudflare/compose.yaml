@@ -1,0 +1,56 @@
+# Vaultwarden + Caddy (accès local) + Cloudflare Tunnel (accès Internet)
+# TrueNAS 27 : Apps > vaultwarden > Edit, puis Save.
+# Les secrets restent dans /mnt/tank/vaultwarden/.env
+
+services:
+  vaultwarden:
+    image: vaultwarden/server:1.37.5
+    container_name: vaultwarden
+    restart: unless-stopped
+    env_file: /mnt/tank/vaultwarden/.env
+    environment:
+      SIGNUPS_ALLOWED: "false"
+      TZ: "America/Toronto"
+    volumes:
+      - /mnt/tank/vaultwarden/data:/data
+    networks:
+      - vaultwarden
+
+  caddy:
+    image: caddy:2.11.9
+    container_name: vaultwarden-caddy
+    restart: unless-stopped
+    depends_on:
+      - vaultwarden
+    ports:
+      - "8443:8443"
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    volumes:
+      - /mnt/tank/vaultwarden/caddy:/data
+    networks:
+      - vaultwarden
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.0
+    container_name: cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    env_file: /mnt/tank/vaultwarden/.env
+    depends_on:
+      - vaultwarden
+    networks:
+      - vaultwarden
+
+networks:
+  vaultwarden:
+    name: vaultwarden
+
+configs:
+  caddyfile:
+    content: |
+      truenas.local:8443 {
+        tls internal
+        reverse_proxy vaultwarden:80
+      }
