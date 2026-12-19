@@ -8,6 +8,7 @@ Chaque dossier correspond à une vidéo.
 | Dossier / Folder | Contenu / Content |
 |---|---|
 | [vaultwarden-caddy](vaultwarden-caddy/) | Vaultwarden + Caddy (HTTPS local) sur TrueNAS / on TrueNAS |
+| [vaultwarden-cloudflare](vaultwarden-cloudflare/) | Vaultwarden sur Internet avec Cloudflare Tunnel, sur TrueNAS / Vaultwarden on the Internet with Cloudflare Tunnel, on TrueNAS |
 
 ## Utilisation / Usage
 
